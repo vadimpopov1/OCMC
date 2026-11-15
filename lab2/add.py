@@ -53,7 +53,7 @@ for clutter in clutters:
     num_bs_dl = math.ceil(area_total / s_site_dl)
     bs_dl_counts.append(num_bs_dl)
 
-    print(f"Тиа местности: {clutter}, #БС_DL = {num_bs_dl}")
+    print(f"Тип местности: {clutter}, #БС_DL = {num_bs_dl}")
 
 plt.figure()
 plt.bar(clutters, bs_dl_counts)
