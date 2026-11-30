@@ -1,6 +1,9 @@
 #include <iostream>
 #include <vector>
 #include <iomanip>
+#include <algorithm>
+#include <cmath>
+#include <map>
 
 using namespace std;
 
@@ -47,6 +50,50 @@ double calcCorrelation(const vector<int>& seq1, const vector<int>& seq2) {
     return static_cast<double>(matches - mismatches) / p;
 }
 
+void checkProps(vector<int> bits) {
+    // Сбалансированность
+    int ones = count(bits.begin(), bits.end(), 1);
+    int zeros = bits.size() - ones;
+    int diff = abs(ones - zeros);
+    cout << "1) Сбалансированность: 1 -> " << ones << ", 0 -> " << zeros
+         << " (разница = " << diff << (diff <= 1 ? ", выполняется)" : ", не выполняется)") << "\n";
+
+    // Цикличность
+    while (bits.front() == bits.back()) {
+        rotate(bits.rbegin(), bits.rbegin() + 1, bits.rend());
+    }
+
+    map<int, int> runs;
+    int len = 1;
+    for (size_t i = 1; i < bits.size(); i++) {
+        if (bits.at(i) == bits.at(i - 1)) {
+            len++;
+        } else {
+            runs[len]++;
+            len = 1;
+        }
+    }
+    runs[len]++;
+
+    int total = 0;
+    for (auto [l, cnt] : runs) total += cnt;
+    cout << "2) Цикличность (всего серий: " << total << "):\n";
+    for (auto [l, cnt] : runs) {
+        cout << "   длина " << l << ": " << cnt << " шт.\n";
+    }
+
+    // Корреляция
+    double r0 = calcCorrelation(bits, bits);
+    double maxSide = 0.0;
+    for (int s = 1; s < (int)bits.size(); s++) {
+        auto sh = bits;
+        rotate(sh.rbegin(), sh.rbegin() + s, sh.rend());
+        maxSide = max(maxSide, abs(calcCorrelation(bits, sh)));
+    }
+    cout << fixed << setprecision(4);
+    cout << "3) Корреляция: R(0) = " << r0 << ", макс. боковой |R(tau)| = " << maxSide << "\n";
+}
+
 int main() {
     const int P = 31;
 
@@ -87,6 +134,9 @@ int main() {
 
     double cross_corr = calcCorrelation(gold1, gold2);
     cout << "4) Взаимная корреляция исходной и новой последовательностей (при сдвиге 0): " << fixed << setprecision(4) << cross_corr << endl;
+
+    checkProps(gold1);
+    checkProps(gold2);
 
     return 0;
 }
